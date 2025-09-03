@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vitrine Brasil</title><link rel="stylesheet" href="styles.css"/></head><body>
+<header class="container"><h1>Vitrine Brasil</h1>
+<div style="margin-left:auto;color:#9b9ba3;font-size:12px">WhatsApp 5544997107251</div></header>
+<main class="container"><div id="categories"></div><section id="grid" class="grid" aria-live="polite"></section>
+<p class="footer">Catálogo sem preços • filtros por categoria e busca por nome/ref integrados</p></main>
+<script>
+const WHATSAPP="5544997107251";
+async function load(){
+  const res=await fetch('data/products.json'); const list=await res.json();
+  const cats=[...new Set(list.map(i=>i.categoria))].sort(); const bar=document.getElementById('categories');
+  const mk=(t,a=false)=>{const b=document.createElement('button');b.className='chip'+(a?' active':'');b.textContent=t;b.dataset.cat=t;return b};
+  bar.appendChild(mk('Todos',true)); cats.forEach(c=>bar.appendChild(mk(c,false)));
+  const grid=document.getElementById('grid');
+  const wa=(p)=>encodeURIComponent(`Olá! Gostei do produto: ${p.nome} (ref: ${p.ref}).`);
+  const card=(p)=>{const d=document.createElement('article');d.className='card';const img=(p.imagens&&p.imagens[0])||'';d.innerHTML=`
+    <div class="imgwrap"><img loading="lazy" src="${img}" alt="${p.nome||''}"></div>
+    <div class="info"><h3 style="margin:0;font-size:14px">${p.nome||''}</h3><span class="tag">${p.categoria||''}</span></div>
+    <div class="actions"><a class="cta" href="https://wa.me/${WHATSAPP}?text=${wa(p)}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+    ${p.fonte?`<a class="ghost" href="${p.fonte}" target="_blank" rel="noopener">Fornecedor</a>`:''}</div>`;return d};
+  function render(cat='Todos'){grid.innerHTML=''; list.filter(p=>cat==='Todos'||p.categoria===cat).forEach(p=>grid.appendChild(card(p)));}
+  bar.addEventListener('click',e=>{if(!e.target.matches('button'))return;[...bar.children].forEach(c=>c.classList.remove('active'));e.target.classList.add('active');render(e.target.dataset.cat)});
+  render('Todos');
+}
+load();
+</script></body></html>
